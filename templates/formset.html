@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <h2>{{ lines_title }}</h2>
+    {{ formset.management_form }}{{ formset.non_form_errors }}
+    {% for line in formset %}
+      <div class="line">{{ line.non_field_errors }}{% for h in line.hidden_fields %}{{ h }}{% endfor %}
+      {% for f in line.visible_fields %}<label>{{ f.label }} {{ f }}</label>{{ f.errors }}{% endfor %}</div>
+    {% endfor %}
+    <p><small>Leave unused rows blank.</small></p>
+    <button>Save</button>
+  </form>
+</div>
+{% endblock %}

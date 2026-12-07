@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ invoice.number }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="bar"><h1>Anil Estate Flour Mill</h1><button class="noprint" onclick="window.print()">Print</button></div>
+  <p><strong>Invoice {{ invoice.number }}</strong> · {{ invoice.date|date:"d M Y" }}</p>
+  <p>Bill to: {{ invoice.order.customer.name }}, {{ invoice.order.customer.phone }}<br>
+     {{ invoice.order.customer.address }}{% if invoice.order.customer.gstin %}<br>GSTIN: {{ invoice.order.customer.gstin }}{% endif %}</p>
+  <div class="scroll"><table>
+    <tr><th>Product</th><th>Packs</th><th>Rate (₹)</th><th>GST %</th><th>Amount (₹)</th></tr>
+    {% for i in invoice.order.items.all %}<tr><td>{{ i.product }}</td><td>{{ i.packs }}</td><td>{{ i.unit_price }}</td><td>{{ i.gst_percent }}</td><td>{{ i.amount }}</td></tr>{% endfor %}
+  </table></div>
+  <p class="right">Subtotal: ₹{{ invoice.subtotal }}<br>Discount: ₹{{ invoice.discount }}<br>GST: ₹{{ invoice.gst }}<br>
+    <strong>Total: ₹{{ invoice.total }}</strong><br>Paid: ₹{{ invoice.paid|floatformat:2 }}<br>Balance: ₹{{ invoice.balance|floatformat:2 }}</p>
+</div>
+{% if invoice.balance > 0 %}
+<div class="card narrow noprint"><h2>Record payment</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Save payment</button></form></div>
+{% endif %}
+{% endblock %}

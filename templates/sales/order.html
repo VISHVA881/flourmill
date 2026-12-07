@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ order }}{% endblock %}
+{% block content %}
+<h1>{{ order }}: {{ order.customer }}</h1>
+<p>{{ order.date }} · {{ order.get_status_display }}</p>
+<div class="scroll"><table>
+  <tr><th>Product</th><th>Packs</th><th>Rate (₹)</th><th>GST %</th><th>Amount (₹)</th></tr>
+  {% for i in order.items.all %}<tr><td>{{ i.product }}</td><td>{{ i.packs }}</td><td>{{ i.unit_price }}</td><td>{{ i.gst_percent }}</td><td>{{ i.amount }}</td></tr>{% endfor %}
+</table></div>
+<p>Subtotal ₹{{ totals.subtotal }} · Discount ₹{{ totals.discount }} · GST ₹{{ totals.gst }} · <strong>Total ₹{{ totals.total }}</strong></p>
+{% if order.status == "pending" %}
+<form class="inline" method="post" action="{% url 'order_bill' order.pk %}">{% csrf_token %}<button>Generate invoice</button></form>
+<form class="inline" method="post" action="{% url 'order_cancel' order.pk %}">{% csrf_token %}<button class="grey">Cancel order</button></form>
+{% elif order.status == "billed" %}
+<a class="btn" href="{% url 'invoice_detail' order.invoice.pk %}">View invoice</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Anil Estate Flour Mill</h1>
+  <p>Manufacturing and business platform</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button>Log in</button>
+  </form>
+</div>
+{% endblock %}

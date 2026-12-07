@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Business dashboard</h1>
+<div class="grid">
+  <div class="card">Sales today<b>₹{{ sales_today|floatformat:"2g" }}</b></div>
+  <div class="card">Sales this month<b>₹{{ sales_month|floatformat:"2g" }}</b></div>
+  <div class="card">Money to collect<b>₹{{ outstanding|floatformat:"2g" }}</b></div>
+  <div class="card">Pending orders<b>{{ pending_orders }}</b></div>
+  <div class="card">Produced this month<b>{{ produced_month|floatformat:"0g" }} kg</b></div>
+  <div class="card">Milling yield this month<b>{% if yield_month is not None %}{{ yield_month|floatformat:1 }}%{% else %}–{% endif %}</b></div>
+</div>
+
+<h2>Sales by month</h2>
+<div class="scroll"><table>
+  {% for m in monthly %}<tr><td>{{ m.month|date:"M Y" }}</td>
+    <td class="wide"><div class="meter" style="width:{{ m.width }}%"></div></td>
+    <td>₹{{ m.amount|floatformat:"2g" }}</td></tr>
+  {% empty %}<tr><td>No sales yet.</td></tr>{% endfor %}
+</table></div>
+
+<h2>Raw material forecast</h2>
+<div class="scroll"><table>
+  <tr><th>Material</th><th>Stock (kg)</th><th>Avg. use per day (kg)</th><th>Days left</th><th>Status</th></tr>
+  {% for r in forecast %}<tr>
+    <td>{{ r.material }}</td><td>{{ r.material.stock_kg }}</td><td>{{ r.daily|floatformat:1 }}</td>
+    <td>{{ r.days_left|default_if_none:"–" }}</td>
+    <td>{% if r.material.is_low %}<span class="low">Reorder now</span>{% else %}OK{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5">Add raw materials to see this.</td></tr>{% endfor %}
+</table></div>
+
+<div class="grid two">
+  <div class="card"><h2>Top selling products</h2>
+    <ol>{% for t in top_products %}<li>{{ t.product }}: {{ t.packs }} packs</li>{% empty %}<li>No sales yet.</li>{% endfor %}</ol></div>
+  <div class="card"><h2>Low product stock</h2>
+    <ul>{% for p in low_products %}<li><span class="low">{{ p }}</span>: {{ p.stock_packs }} packs left</li>{% empty %}<li>All products are stocked.</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}

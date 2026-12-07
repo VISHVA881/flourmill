@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="bar"><h1>Inventory</h1><a class="btn" href="{% url 'stock_adjust' %}">Adjust stock</a></div>
+<div class="grid two">
+  <div class="card"><h2>Raw materials</h2><table>
+    {% for m in materials %}<tr><td>{{ m }}</td><td {% if m.is_low %}class="low"{% endif %}>{{ m.stock_kg }} kg</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>Finished products</h2><table>
+    {% for p in products %}<tr><td>{{ p }}</td><td {% if p.is_low %}class="low"{% endif %}>{{ p.stock_packs }} packs</td></tr>{% endfor %}</table></div>
+</div>
+<h2>Stock ledger (latest 50)</h2>
+<div class="scroll"><table>
+  <tr><th>When</th><th>Item</th><th>Change</th><th>Balance</th><th>Reason</th></tr>
+  {% for m in movements %}<tr><td>{{ m.created_at|date:"d M Y H:i" }}</td><td>{{ m.item }}</td>
+    <td>{{ m.quantity }} {{ m.unit }}</td><td>{{ m.balance }}</td><td>{{ m.reason }}</td></tr>
+  {% empty %}<tr><td colspan="5">No stock movements yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

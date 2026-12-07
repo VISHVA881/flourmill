@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bar">
+  <h1>{{ title }}</h1>
+  {% if add_url %}<a class="btn" href="{% url add_url %}">{{ add_label }}</a>{% endif %}
+</div>
+{% if searchable %}<form class="inline"><input name="q" value="{{ q }}" placeholder="Search by name"><button>Search</button></form>{% endif %}
+<div class="scroll"><table>
+  <tr>{% for h in headings %}<th>{{ h }}</th>{% endfor %}<th></th></tr>
+  {% for obj, cells in rows %}
+  <tr>{% for c in cells %}<td>{{ c }}</td>{% endfor %}
+    <td>
+      {% if detail_url %}<a href="{% url detail_url obj.pk %}">View</a>{% endif %}
+      {% if edit_url %}<a href="{% url edit_url obj.pk %}">Edit</a>{% endif %}
+    </td></tr>
+  {% empty %}<tr><td colspan="9">Nothing here yet.</td></tr>{% endfor %}
+</table></div>
+{% if is_paginated %}<p>
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}">Previous</a>{% endif %}
+  Page {{ page_obj.number }} of {{ paginator.num_pages }}
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q|urlencode }}">Next</a>{% endif %}
+</p>{% endif %}
+{% endblock %}
